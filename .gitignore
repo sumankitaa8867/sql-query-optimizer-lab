@@ -1,0 +1,17 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.env
+
+# Angular
+sql-optimizer-ui/node_modules/
+sql-optimizer-ui/dist/
+sql-optimizer-ui/.angular/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/

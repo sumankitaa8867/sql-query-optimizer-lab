@@ -1,0 +1,78 @@
+<div class="container">
+  <header class="header">
+    <h1>⚡ SQL Query Optimizer & Execution Plan Analyzer</h1>
+    <p>PostgreSQL <code>EXPLAIN ANALYZE</code> Engine + AI Index & Rewrite Verification</p>
+  </header>
+
+  <div class="presets">
+    <span>Try a Slow Benchmark:</span>
+    <button *ngFor="let p of presets" (click)="loadPreset(p.sql)" class="preset-btn">
+      {{ p.label }}
+    </button>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT PANEL: ORIGINAL QUERY & BOTTLENECKS -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Original Query</h2>
+        <span class="badge danger" *ngIf="result">
+          Before: {{ result.benchmark_summary.before_ms }} ms
+        </span>
+      </div>
+
+      <textarea [(ngModel)]="sqlQuery" rows="9" placeholder="Paste SELECT query..."></textarea>
+
+      <button class="run-btn" (click)="optimizeQuery()" [disabled]="loading">
+        {{ loading ? 'Analyzing Plan & Benchmarking...' : 'Analyze & Optimize SQL' }}
+      </button>
+
+      <div class="error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <div class="section" *ngIf="result">
+        <h3>Detected Bottlenecks ({{ result.before.bottlenecks.length }})</h3>
+        <div class="bottleneck-item" *ngFor="let b of result.before.bottlenecks">
+          <strong>[{{ b.severity }}] {{ b.type }} on <code>{{ b.table }}</code> ({{ b.time_ms }} ms)</strong>
+          <p>{{ b.details }}</p>
+        </div>
+        <p *ngIf="result.before.bottlenecks.length === 0">No major sequential scan bottlenecks detected.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: OPTIMIZED QUERY, INDEX DDL & SPEEDUP -->
+    <div class="card">
+      <div class="card-header">
+        <h2>AI-Optimized Solution</h2>
+        <span class="badge success" *ngIf="result && result.benchmark_summary.speedup_percent !== null">
+          After: {{ result.benchmark_summary.after_ms }} ms ({{ result.benchmark_summary.speedup_percent }}% Faster)
+        </span>
+      </div>
+
+      <div *ngIf="!result && !loading" class="placeholder">
+        Run an analysis on the left to view the rewritten query, composite index DDL, and verified latency reduction.
+      </div>
+
+      <div *ngIf="loading" class="placeholder">
+        Running <code>EXPLAIN (ANALYZE, BUFFERS)</code>, generating indexes, and verifying in a sandbox transaction...
+      </div>
+
+      <div *ngIf="result">
+        <div class="section">
+          <h3>Rewritten Query</h3>
+          <pre class="code-box">{{ result.after.optimized_query }}</pre>
+        </div>
+
+        <div class="section" *ngIf="result.after.recommended_indexes?.length">
+          <h3>Recommended Index DDL</h3>
+          <pre class="code-box index-box">{{ result.after.recommended_indexes.join(';\n') }};</pre>
+        </div>
+
+        <div class="section">
+          <h3>Why This Works</h3>
+          <p class="explanation">{{ result.after.explanation }}</p>
+          <small class="status">✓ {{ result.benchmark_summary.verification_status }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
