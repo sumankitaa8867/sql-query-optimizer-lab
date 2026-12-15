@@ -95,10 +95,22 @@ ng serve
 
 ## 📁 Project Structure
 
+```text
 sql-optimizer-lab/
-├── docker-compose.yml       # PostgreSQL 16 + Adminer container setup
-├── init.sql                 # Schema DDL + 370,000-row synthetic e-commerce seed script
-├── main.py                  # FastAPI /analyze-sql & /optimize-sql verification engine
-├── requirements.txt         # Python dependencies
-├── sql-optimizer-ui/        # Angular side-by-side comparison dashboard
-└── README.md
+├── docker-compose.yml              # PostgreSQL 16 + Adminer container orchestration
+├── init.sql                        # E-commerce schema DDL + 370,000-row synthetic seed script
+├── main.py                         # FastAPI EXPLAIN ANALYZE parser & transactional sandbox verifier
+├── requirements.txt                # Python dependencies (FastAPI, psycopg2, Pydantic, requests)
+├── sql-optimizer-ui/               # Angular standalone side-by-side comparison dashboard
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── app.ts              # Query submission, preset loader & API integration
+│   │   │   ├── app.html            # Side-by-side bottlenecks vs. AI optimization layout
+│   │   │   ├── app.css             # Responsive dashboard styling & latency badges
+│   │   │   └── app.config.ts       # HttpClient provider configuration
+│   │   └── main.ts                 # Angular application bootstrap
+│   ├── angular.json                # Angular workspace configuration
+│   └── package.json                # Frontend dependencies
+├── .gitignore                      # Excludes virtual environments, build artifacts & node_modules
+└── README.md                       # Setup guide, architecture overview & benchmark scenarios
+
