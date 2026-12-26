@@ -2,6 +2,12 @@
 
 An AI-powered PostgreSQL performance engineering workbench that diagnoses slow SQL queries using real `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` execution plans, generates query rewrites and composite index recommendations via a local LLM (Ollama), and **automatically verifies measurable before-and-after latency gains** inside a rolled-back sandbox transaction.
 
+## Dashboard
+
+![SQL Query Optimizer dashboard showing the original query and AI solution panels](docs/images/optimizer-dashboard.png)
+
+Select a benchmark preset or paste a query, then choose **Analyze & Optimize SQL**. The result panel displays the proposed rewrite, index recommendations and measured execution times when verification succeeds.
+
 ---
 
 ## 🏗️ Architecture & How It Works
@@ -69,7 +75,7 @@ uvicorn main:app --reload
 
 ```
 
-• API Swagger Docs: http://127.0.0
+• API Swagger Docs: http://127.0.0.1:8000/docs
 
 4. Start the Angular Frontend
 
@@ -82,6 +88,18 @@ ng serve
 
 • Open http://localhost:4200 in your browser and select one of the built-in slow benchmark presets to run an end-to-end optimization.
 
+
+## Demo queries
+
+Open [demo-queries.sql](demo-queries.sql) and copy one `SELECT` at a time into the dashboard. Click **Analyze & Optimize SQL** and wait for the result. The file uses the tables created by `init.sql`.
+
+| Demo | What to look for |
+| :--- | :--- |
+| Correlated count | Repeated lookups in `orders`; the model may suggest a grouped join or an index on `user_id` and `total_amount`. |
+| Date expression and sort | A possible rewrite to a date range and an index that supports filtering or sorting. |
+| Four table join | Scan and join choices across the tables; compare the suggested indexes and execution times. |
+
+Compare the before and after times in the result panel. Suggestions and timings vary by model, data and cache state. A faster run does not prove that a rewritten query returns the same results; review the SQL before using it. For a demo, capture the populated result panel after a successful run and add that image alongside the dashboard screenshot above.
 
 ## 🧪 Built-In Slow Benchmark Scenarios
 
